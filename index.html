@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>İÜC Doktora Öğrenci Takip Sistemi</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            min-height: 100vh;
+            color: #e0e0e0;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 30px 0 20px;
+        }
+
+        header h1 {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 6px;
+        }
+
+        header p {
+            font-size: 0.95rem;
+            color: #a0a0c0;
+            font-weight: 300;
+        }
+
+        .auto-save-notice {
+            background: rgba(76, 175, 80, 0.15);
+            border: 1px solid rgba(76, 175, 80, 0.3);
+            border-radius: 8px;
+            padding: 10px 16px;
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 0.85rem;
+            color: #81c784;
+        }
+
+        /* Stat Cards */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: rgba(255,255,255,0.06);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            transition: transform 0.2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+        }
+
+        .stat-card .number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #7c83ff;
+        }
+
+        .stat-card .label {
+            font-size: 0.8rem;
+            color: #a0a0c0;
+            margin-top: 4px;
+        }
+
+        /* Action Buttons */
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 24px;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #43a047, #66bb6a);
+            color: #fff;
+        }
+
+        .btn-success:hover {
+            opacity: 0.9;
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #fb8c00, #ffa726);
+            color: #fff;
+        }
+
+        .btn-warning:hover {
+            opacity: 0.9;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #e53935, #ef5350);
+            color: #fff;
+        }
+
+        .btn-danger:hover {
+            opacity: 0.9;
+        }
+
+        .btn-info {
+            background: linear-gradient(135deg, #0288d1, #29b6f6);
+            color: #fff;
+        }
+
+        .btn-info:hover {
+            opacity: 0.9;
+        }
+
+        .btn-secondary {
+            background: rgba(255,255,255,0.1);
+            color: #ccc;
+            border: 1px solid rgba(255,255,255,0.15);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255,255,255,0.15);
+        }
+
+        /* Tables */
+        .section-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: #c8c8ff;
+        }
+
+        .table-wrapper {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 12px;
+            overflow-x: auto;
+            margin-bottom: 24px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: rgba(255,255,255,0.06);
+            padding: 12px 16px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: #b0b0d0;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+
+        td {
+            padding: 10px 16px;
+            font-size: 0.85rem;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        tr:hover {
+            background: rgba(255,255,255,0.03);
+        }
+
+        .empty-row td {
+            text-align: center;
+            color: #666;
+            padding: 30px;
+            font-style: italic;
+        }
+
+        /* Badges */
+        .badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .badge-period {
+            background: rgba(102, 126, 234, 0.2);
+            color: #8c9eff;
+        }
+
+        .badge-graduate {
+            background: rgba(76, 175, 80, 0.2);
+            color: #81c784;
+        }
+
+        .badge-warning {
+            background: rgba(255, 152, 0, 0.2);
+            color: #ffb74d;
+        }
+
+        .badge-danger {
+            background: rgba(244, 67, 54, 0.2);
+            color: #ef5350;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.6);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: #1e1e3f;
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 16px;
+            padding: 28px;
+            width: 90%;
+            max-width: 440px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+        }
+
+        .modal h3 {
+            font-size: 1.1rem;
+            margin-bottom: 18px;
+            color: #e0e0ff;
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.8rem;
+            margin-bottom: 5px;
+            color: #a0a0c0;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 10px 14px;
+            background: rgba(255,255,255,0.07);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 8px;
+            color: #e0e0e0;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.85rem;
+            outline: none;
+            transition: border 0.2s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            border-color: #667eea;
+        }
+
+        .form-group select option {
+            background: #1e1e3f;
+            color: #e0e0e0;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: #667eea;
+        }
+
+        .checkbox-group label {
+            font-size: 0.85rem;
+            color: #a0a0c0;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 18px;
+        }
+
+        .delete-btn {
+            background: none;
+            border: none;
+            color: #ef5350;
+            cursor: pointer;
+            font-size: 0.85rem;
+            padding: 4px 8px;
+            border-radius: 4px;
+            transition: background 0.2s;
+        }
+
+        .delete-btn:hover {
+            background: rgba(244, 67, 54, 0.15);
+        }
+
+        .edit-btn {
+            background: none;
+            border: none;
+            color: #7c83ff;
+            cursor: pointer;
+            font-size: 0.85rem;
+            padding: 4px 8px;
+            border-radius: 4px;
+            transition: background 0.2s;
+        }
+
+        .edit-btn:hover {
+            background: rgba(124, 131, 255, 0.15);
+        }
+
+        .quota-note {
+            background: rgba(255, 152, 0, 0.1);
+            border: 1px solid rgba(255, 152, 0, 0.2);
+            border-radius: 8px;
+            padding: 10px 16px;
+            font-size: 0.8rem;
+            color: #ffb74d;
+            margin-top: 12px;
+        }
+
+        .save-indicator {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(76, 175, 80, 0.9);
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            opacity: 0;
+            transition: opacity 0.3s;
+            z-index: 200;
+        }
+
+        .save-indicator.show {
+            opacity: 1;
+        }
+
+        /* Kontenjan bar */
+        .quota-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 6px;
+        }
+
+        .quota-bar-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.3s;
+        }
+
+        .quota-ok { background: #66bb6a; }
+        .quota-warn { background: #ffa726; }
+        .quota-full { background: #ef5350; }
+
+        @media (max-width: 600px) {
+            .stats { grid-template-columns: repeat(2, 1fr); }
+            .actions { flex-direction: column; }
+            .btn { width: 100%; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>İstanbul Üniversitesi-Cerrahpaşa</h1>
+        <p>Endüstri Mühendisliği Doktora Öğrenci Takip Sistemi</p>
+    </header>
+
+    <div class="stats">
+        <div class="stat-card">
+            <div class="number" id="statAdvisors">0</div>
+            <div class="label">Toplam Danışman</div>
+        </div>
+        <div class="stat-card">
+            <div class="number" id="statStudents">0</div>
+            <div class="label">Toplam Öğrenci</div>
+        </div>
+        <div class="stat-card">
+            <div class="number" id="statGraduating">0</div>
+            <div class="label">Mezun Olacak</div>
+        </div>
+        <div class="stat-card">
+            <div class="number" id="statQuota">0</div>
+            <div class="label">Boş Kontenjan</div>
+        </div>
+    </div>
+
+    <div class="actions">
+        <button class="btn btn-primary" onclick="openModal('advisor')">➕ Yeni Danışman Ekle</button>
+        <button class="btn btn-success" onclick="openModal('student')">👨‍🎓 Yeni Öğrenci Ekle</button>
+        <button class="btn btn-warning" onclick="removeGraduates()">🎓 Mezunları Kaldır</button>
+        <button class="btn btn-info" onclick="showQuotaReport()">📊 Kontenjan Raporu</button>
+        <button class="btn btn-secondary" onclick="exportBackup()">💾 Yedek Al</button>
+        <button class="btn btn-secondary" onclick="document.getElementById('importFile').click()">📂 Yedek Yükle</button>
+        <button class="btn btn-danger" onclick="resetData()">🔄 Verileri Sıfırla</button>
+        <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)">
+    </div>
+
+    <h2 class="section-title">📋 Öğretim Üyeleri ve Öğrencileri</h2>
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Danışman</th>
+                    <th>Öğrenci</th>
+                    <th>Dönem & Durum</th>
+                    <th>İşlem</th>
+                </tr>
+            </thead>
+            <tbody id="mainTable">
+                <tr class="empty-row"><td colspan="4">Henüz veri eklenmedi.</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <h2 class="section-title">📊 Kontenjan Durumu</h2>
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Danışman</th>
+                    <th>Mevcut</th>
+                    <th>Kontenjan</th>
+                </tr>
+            </thead>
+            <tbody id="quotaTable">
+                <tr class="empty-row"><td colspan="3">Henüz danışman eklenmedi.</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="quota-note">
+        ⚠️ <strong>Önemli:</strong> Her danışmanın maksimum 3, minimum 1 öğrencisi olmalıdır.
+    </div>
+</div>
+
+<!-- Danışman Ekleme Modalı -->
+<div class="modal-overlay" id="advisorModal">
+    <div class="modal">
+        <h3>➕ Yeni Danışman Ekle</h3>
+        <div class="form-group">
+            <label>Danışman Adı Soyadı:</label>
+            <input type="text" id="advisorName" placeholder="Prof. Dr. ...">
+        </div>
+        <div class="modal-actions">
+            <button class="btn btn-primary" onclick="addAdvisor()">Ekle</button>
+            <button class="btn btn-secondary" onclick="closeModal('advisor')">İptal</button>
+        </div>
+    </div>
+</div>
+
+<!-- Öğrenci Ekleme Modalı -->
+<div class="modal-overlay" id="studentModal">
+    <div class="modal">
+        <h3>👨‍🎓 Yeni Öğrenci Ekle</h3>
+        <div class="form-group">
+            <label>Öğrenci Adı Soyadı:</label>
+            <input type="text" id="studentName" placeholder="(Boş bırakılabilir)">
+        </div>
+        <div class="form-group">
+            <label>Danışman Seç:</label>
+            <select id="studentAdvisor">
+                <option value="">Danışman Seç</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Tez Dönemi:</label>
+            <select id="studentPeriod">
+                <option value="0">Belirlenmedi</option>
+                <option value="1">1. Dönem</option>
+                <option value="2">2. Dönem</option>
+                <option value="3">3. Dönem</option>
+                <option value="4">4. Dönem</option>
+                <option value="5">5. Dönem</option>
+                <option value="6">6. Dönem</option>
+                <option value="7">7. Dönem</option>
+                <option value="8">8. Dönem</option>
+            </select>
+        </div>
+        <div class="checkbox-group">
+            <input type="checkbox" id="studentGraduating">
+            <label for="studentGraduating">🎓 Mezun Olacak (Tez savunması yapacak)</label>
+        </div>
+        <div class="modal-actions">
+            <button class="btn btn-success" onclick="addStudent()">Ekle</button>
+            <button class="btn btn-secondary" onclick="closeModal('student')">İptal</button>
+        </div>
+    </div>
+</div>
+
+<!-- Öğrenci Düzenleme Modalı -->
+<div class="modal-overlay" id="editModal">
+    <div class="modal">
+        <h3>✏️ Öğrenci Düzenle</h3>
+        <div class="form-group">
+            <label>Öğrenci Adı Soyadı:</label>
+            <input type="text" id="editStudentName">
+        </div>
+        <div class="form-group">
+            <label>Danışman Seç:</label>
+            <select id="editStudentAdvisor"></select>
+        </div>
+        <div class="form-group">
+            <label>Tez Dönemi:</label>
+            <select id="editStudentPeriod">
+                <option value="0">Belirlenmedi</option>
+                <option value="1">1. Dönem</option>
+                <option value="2">2. Dönem</option>
+                <option value="3">3. Dönem</option>
+                <option value="4">4. Dönem</option>
+                <option value="5">5. Dönem</option>
+                <option value="6">6. Dönem</option>
+                <option value="7">7. Dönem</option>
+                <option value="8">8. Dönem</option>
+            </select>
+        </div>
+        <div class="checkbox-group">
+            <input type="checkbox" id="editStudentGraduating">
+            <label for="editStudentGraduating">🎓 Mezun Olacak (Tez savunması yapacak)</label>
+        </div>
+        <input type="hidden" id="editStudentId">
+        <div class="modal-actions">
+            <button class="btn btn-primary" onclick="saveEdit()">Kaydet</button>
+            <button class="btn btn-secondary" onclick="closeModal('edit')">İptal</button>
+        </div>
+    </div>
+</div>
+
+<div class="save-indicator" id="saveIndicator">💾 Kaydedildi!</div>
+
+<script>
+    // Data
+    let data = {
+        advisors: [],
+        students: []
+    };
+
+    const STORAGE_KEY = 'iuc_doktora_tracking';
+    const MAX_STUDENTS = 3;
+
+    // Load from localStorage
+    function loadData() {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+            try {
+                data = JSON.parse(saved);
+            } catch(e) {
+                console.error('Veri yüklenemedi:', e);
+            }
+        }
+        render();
+    }
+
+    // Save to localStorage
+    function saveData() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        showSaveIndicator();
+    }
+
+    function showSaveIndicator() {
+        const el = document.getElementById('saveIndicator');
+        el.classList.add('show');
+        setTimeout(() => el.classList.remove('show'), 1500);
+    }
+
+    // Modals
+    function openModal(type) {
+        if (type === 'advisor') {
+            document.getElementById('advisorModal').classList.add('active');
+            document.getElementById('advisorName').value = '';
+            document.getElementById('advisorName').focus();
+        } else if (type === 'student') {
+            populateAdvisorSelect('studentAdvisor');
+            document.getElementById('studentModal').classList.add('active');
+            document.getElementById('studentName').value = '';
+            document.getElementById('studentPeriod').value = '0';
+            document.getElementById('studentGraduating').checked = false;
+        }
+    }
+
+    function closeModal(type) {
+        if (type === 'advisor') document.getElementById('advisorModal').classList.remove('active');
+        else if (type === 'student') document.getElementById('studentModal').classList.remove('active');
+        else if (type === 'edit') document.getElementById('editModal').classList.remove('active');
+    }
+
+    function populateAdvisorSelect(selectId) {
+        const sel = document.getElementById(selectId);
+        sel.innerHTML = '<option value="">Danışman Seç</option>';
+        data.advisors.forEach(a => {
+            const opt = document.createElement('option');
+            opt.value = a.id;
+            opt.textContent = a.name;
+            sel.appendChild(opt);
+        });
+    }
+
+    // Add Advisor
+    function addAdvisor() {
+        const name = document.getElementById('advisorName').value.trim();
+        if (!name) { alert('Lütfen danışman adını giriniz.'); return; }
+        
+        data.advisors.push({
+            id: Date.now().toString(),
+            name: name
+        });
+        
+        closeModal('advisor');
+        saveData();
+        render();
+    }
+
+    // Add Student
+    function addStudent() {
+        const name = document.getElementById('studentName').value.trim();
+        const advisorId = document.getElementById('studentAdvisor').value;
+        const period = parseInt(document.getElementById('studentPeriod').value);
+        const graduating = document.getElementById('studentGraduating').checked;
+
+        if (!advisorId) { alert('Lütfen bir danışman seçiniz.'); return; }
+
+        // Check quota
+        const currentCount = data.students.filter(s => s.advisorId === advisorId).length;
+        if (currentCount >= MAX_STUDENTS) {
+            alert('Bu danışmanın öğrenci kontenjanı dolmuştur (maksimum 3).');
+            return;
+        }
+
+        data.students.push({
+            id: Date.now().toString(),
+            name: name,
+            advisorId: advisorId,
+            period: period,
+            graduating: graduating
+        });
+
+        closeModal('student');
+        saveData();
+        render();
+    }
+
+    // Edit Student
+    function openEdit(studentId) {
+        const student = data.students.find(s => s.id === studentId);
+        if (!student) return;
+
+        populateAdvisorSelect('editStudentAdvisor');
+        document.getElementById('editStudentName').value = student.name;
+        document.getElementById('editStudentAdvisor').value = student.advisorId;
+        document.getElementById('editStudentPeriod').value = student.period;
+        document.getElementById('editStudentGraduating').checked = student.graduating;
+        document.getElementById('editStudentId').value = student.id;
+        document.getElementById('editModal').classList.add('active');
+    }
+
+    function saveEdit() {
+        const id = document.getElementById('editStudentId').value;
+        const student = data.students.find(s => s.id === id);
+        if (!student) return;
+
+        const newAdvisorId = document.getElementById('editStudentAdvisor').value;
+        if (!newAdvisorId) { alert('Lütfen bir danışman seçiniz.'); return; }
+
+        // Check quota if advisor changed
+        if (newAdvisorId !== student.advisorId) {
+            const currentCount = data.students.filter(s => s.advisorId === newAdvisorId).length;
+            if (currentCount >= MAX_STUDENTS) {
+                alert('Bu danışmanın öğrenci kontenjanı dolmuştur (maksimum 3).');
+                return;
+            }
+        }
+
+        student.name = document.getElementById('editStudentName').value.trim();
+        student.advisorId = newAdvisorId;
+        student.period = parseInt(document.getElementById('editStudentPeriod').value);
+        student.graduating = document.getElementById('editStudentGraduating').checked;
+
+        closeModal('edit');
+        saveData();
+        render();
+    }
+
+    // Delete Student
+    function deleteStudent(studentId) {
+        if (!confirm('Bu öğrenciyi silmek istediğinize emin misiniz?')) return;
+        data.students = data.students.filter(s => s.id !== studentId);
+        saveData();
+        render();
+    }
+
+    // Delete Advisor
+    function deleteAdvisor(advisorId) {
+        const studentCount = data.students.filter(s => s.advisorId === advisorId).length;
+        if (studentCount > 0) {
+            alert('Bu danışmanın öğrencileri var. Önce öğrencileri siliniz veya başka danışmana atayınız.');
+            return;
+        }
+        if (!confirm('Bu danışmanı silmek istediğinize emin misiniz?')) return;
+        data.advisors = data.advisors.filter(a => a.id !== advisorId);
+        saveData();
+        render();
+    }
+
+    // Remove Graduates
+    function removeGraduates() {
+        const grads = data.students.filter(s => s.graduating);
+        if (grads.length === 0) {
+            alert('Mezun olacak öğrenci bulunmamaktadır.');
+            return;
+        }
+        if (!confirm(`${grads.length} mezun öğrenci kaldırılacak. Emin misiniz?`)) return;
+        data.students = data.students.filter(s => !s.graduating);
+        saveData();
+        render();
+    }
+
+    // Quota Report
+    function showQuotaReport() {
+        let msg = '📊 KONTENJAN RAPORU\n' + '='.repeat(35) + '\n\n';
+        data.advisors.forEach(a => {
+            const count = data.students.filter(s => s.advisorId === a.id).length;
+            const remaining = MAX_STUDENTS - count;
+            const status = remaining <= 0 ? '🔴 DOLU' : remaining === 1 ? '🟡 1 Boş' : `🟢 ${remaining} Boş`;
+            msg += `${a.name}: ${count}/${MAX_STUDENTS} (${status})\n`;
+        });
+        const totalQuota = data.advisors.length * MAX_STUDENTS;
+        const totalStudents = data.students.length;
+        msg += `\n${'='.repeat(35)}\nToplam: ${totalStudents}/${totalQuota} | Boş: ${totalQuota - totalStudents}`;
+        alert(msg);
+    }
+
+    // Backup
+    function exportBackup() {
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `doktora_takip_yedek_${new Date().toISOString().slice(0,10)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+    }
+
+    function importBackup(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            try {
+                const imported = JSON.parse(e.target.result);
+                if (imported.advisors && imported.students) {
+                    if (confirm('Mevcut veriler yedekteki verilerle değiştirilecek. Emin misiniz?')) {
+                        data = imported;
+                        saveData();
+                        render();
+                        alert('Yedek başarıyla yüklendi.');
+                    }
+                } else {
+                    alert('Geçersiz yedek dosyası.');
+                }
+            } catch(err) {
+                alert('Dosya okunamadı.');
+            }
+        };
+        reader.readAsText(file);
+        event.target.value = '';
+    }
+
+    // Reset
+    function resetData() {
+        if (!confirm('Tüm veriler silinecek! Bu işlem geri alınamaz. Emin misiniz?')) return;
+        if (!confirm('GERÇEKTEN emin misiniz?')) return;
+        data = { advisors: [], students: [] };
+        saveData();
+        render();
+    }
+
+    // Render
+    function render() {
+        renderMainTable();
+        renderQuotaTable();
+        renderStats();
+    }
+
+    function renderStats() {
+        document.getElementById('statAdvisors').textContent = data.advisors.length;
+        document.getElementById('statStudents').textContent = data.students.length;
+        document.getElementById('statGraduating').textContent = data.students.filter(s => s.graduating).length;
+        const totalQuota = data.advisors.length * MAX_STUDENTS;
+        document.getElementById('statQuota').textContent = totalQuota - data.students.length;
+    }
+
+    function renderMainTable() {
+        const tbody = document.getElementById('mainTable');
+        
+        if (data.advisors.length === 0) {
+            tbody.innerHTML = '<tr class="empty-row"><td colspan="4">Henüz veri eklenmedi.</td></tr>';
+            return;
+        }
+
+        let html = '';
+        data.advisors.forEach(advisor => {
+            const students = data.students.filter(s => s.advisorId === advisor.id);
+            
+            if (students.length === 0) {
+                html += `<tr>
+                    <td><strong>${advisor.name}</strong> <button class="delete-btn" onclick="deleteAdvisor('${advisor.id}')" title="Danışmanı Sil">🗑️</button></td>
+                    <td style="color:#666; font-style:italic;">Öğrenci yok</td>
+                    <td>-</td>
+                    <td>-</td>
+                </tr>`;
+            } else {
+                students.forEach((student, idx) => {
+                    const periodText = student.period > 0 ? `${student.period}. Dönem` : 'Belirlenmedi';
+                    const periodBadge = `<span class="badge badge-period">${periodText}</span>`;
+                    const gradBadge = student.graduating ? ' <span class="badge badge-graduate">🎓 Mezun Olacak</span>' : '';
+                    const displayName = student.name || '<em style="color:#666;">İsim belirtilmedi</em>';
+                    
+                    html += `<tr>
+                        <td>${idx === 0 ? `<strong>${advisor.name}</strong> <button class="delete-btn" onclick="deleteAdvisor('${advisor.id}')" title="Danışmanı Sil">🗑️</button>` : ''}</td>
+                        <td>${displayName}</td>
+                        <td>${periodBadge}${gradBadge}</td>
+                        <td>
+                            <button class="edit-btn" onclick="openEdit('${student.id}')" title="Düzenle">✏️</button>
+                            <button class="delete-btn" onclick="deleteStudent('${student.id}')" title="Sil">🗑️</button>
+                        </td>
+                    </tr>`;
+                });
+            }
+        });
+
+        tbody.innerHTML = html;
+    }
+
+    function renderQuotaTable() {
+        const tbody = document.getElementById('quotaTable');
+        
+        if (data.advisors.length === 0) {
+            tbody.innerHTML = '<tr class="empty-row"><td colspan="3">Henüz danışman eklenmedi.</td></tr>';
+            return;
+        }
+
+        let html = '';
+        data.advisors.forEach(advisor => {
+            const count = data.students.filter(s => s.advisorId === advisor.id).length;
+            const remaining = MAX_STUDENTS - count;
+            const pct = (count / MAX_STUDENTS) * 100;
+            const barClass = pct >= 100 ? 'quota-full' : pct >= 66 ? 'quota-warn' : 'quota-ok';
+            
+            let statusBadge;
+            if (remaining <= 0) statusBadge = '<span class="badge badge-danger">DOLU</span>';
+            else if (remaining === 1) statusBadge = '<span class="badge badge-warning">1 Boş</span>';
+            else statusBadge = `<span class="badge badge-period">${remaining} Boş</span>`;
+
+            html += `<tr>
+                <td><strong>${advisor.name}</strong></td>
+                <td>${count} / ${MAX_STUDENTS}
+                    <div class="quota-bar"><div class="quota-bar-fill ${barClass}" style="width:${pct}%"></div></div>
+                </td>
+                <td>${statusBadge}</td>
+            </tr>`;
+        });
+
+        tbody.innerHTML = html;
+    }
+
+    // Close modals on overlay click
+    document.querySelectorAll('.modal-overlay').forEach(overlay => {
+        overlay.addEventListener('click', function(e) {
+            if (e.target === this) {
+                this.classList.remove('active');
+            }
+        });
+    });
+
+    // Keyboard shortcuts
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('active'));
+        }
+    });
+
+    // Init
+    loadData();
+</script>
+
+</body>
+</html>
